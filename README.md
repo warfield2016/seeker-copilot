@@ -2,6 +2,8 @@
 
 Portfolio intelligence platform built for the **Solana Seeker** phone. Real-time on-chain portfolio tracking with multi-agent analysis, risk scoring, and trade intelligence.
 
+**Live on the Solana dApp Store** (search for "Copilot" on a Seeker phone).
+
 ## Features
 
 ### Portfolio Dashboard
