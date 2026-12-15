@@ -29,12 +29,6 @@ def get_llm():
             raise ValueError("GROQ_API_KEY environment variable is required")
         from langchain_groq import ChatGroq
         _llm_instance = ChatGroq(model=model or "llama-3.3-70b-versatile", temperature=0.3, max_tokens=2048)
-    elif provider == "anthropic":
-        api_key = os.getenv("ANTHROPIC_API_KEY")
-        if not api_key:
-            raise ValueError("ANTHROPIC_API_KEY environment variable is required")
-        from langchain_anthropic import ChatAnthropic
-        _llm_instance = ChatAnthropic(model=model or "claude-opus-4-6", temperature=0.3, max_tokens=4096)
     elif provider == "openai":
         api_key = os.getenv("OPENAI_API_KEY")
         if not api_key:
@@ -42,7 +36,7 @@ def get_llm():
         from langchain_openai import ChatOpenAI
         _llm_instance = ChatOpenAI(model=model or "gpt-4o", temperature=0.3, max_tokens=1024)
     else:
-        raise ValueError(f"Unsupported LLM provider: {provider}. Use: groq, anthropic, or openai")
+        raise ValueError(f"Unsupported LLM provider: {provider}. Use: groq or openai")
 
     logger.info(f"LLM initialized: {type(_llm_instance).__name__}")
     return _llm_instance

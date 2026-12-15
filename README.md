@@ -48,7 +48,7 @@ Four specialized agents run in parallel:
 | Blockchain | Helius DAS API (tokens, NFTs, native SOL) |
 | Prices | Birdeye (API key) / CoinGecko (free fallback) |
 | Backend | FastAPI (Python) on Railway |
-| Inference | Configurable (Groq / Anthropic / OpenAI) |
+| Inference | Configurable (Groq / OpenAI) |
 | Market Data | DeFiLlama TVL + CoinGecko prices + yields |
 
 ## Project Structure
@@ -127,7 +127,7 @@ uvicorn app.main:app --port 8000
 
 **Backend (set in .env):**
 - `GROQ_API_KEY` - Groq inference key (required)
-- `LLM_PROVIDER` - groq / anthropic / openai
+- `LLM_PROVIDER` - groq / openai
 - `CORS_ORIGINS` - Allowed origins (comma-separated)
 - `RATE_LIMIT_RPM` - Requests per minute per IP (default: 30)
 
