@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/warfield2016/seeker-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/warfield2016/seeker-copilot/actions/workflows/ci.yml)
 
-Portfolio tracking and risk analysis for the Solana Seeker phone. **[Live on the Solana dApp Store](https://publish.solanamobile.com/dapp/com.seekerai.copilot)** · [Website](https://warfield2016.github.io/seeker-copilot/)
+Portfolio tracking and risk analysis for the Solana Seeker phone. **[Live on the Solana dApp Store](https://publish.solanamobile.com/dapp/com.seekerai.copilot)** · [Website](https://seeker-copilot.warfield.ai/)
 
 <img src="docs/app.webp" alt="Copilot showing a demo wallet with its allocation chart and analysis" width="300">
 
