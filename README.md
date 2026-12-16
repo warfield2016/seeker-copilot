@@ -63,7 +63,7 @@ docs/              website, privacy policy and terms
 
 ## Limits
 
-- This repository has version 1.0 of the app and the backend. Newer app versions are developed privately.
+- This repository has version 1.0 of the app and its backend. The current version in the store is developed privately.
 - The performance chart in this version uses simulated data, and says so on screen.
 - The rate limiter keeps its counts in memory, so each server process counts separately.
 - Scores and answers are information, not financial advice.
