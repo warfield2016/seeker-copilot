@@ -1,153 +1,72 @@
-# Seeker AI Copilot
+# Copilot
 
-Portfolio intelligence platform built for the **Solana Seeker** phone. Real-time on-chain portfolio tracking with multi-agent analysis, risk scoring, and trade intelligence.
+[![CI](https://github.com/warfield2016/seeker-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/warfield2016/seeker-copilot/actions/workflows/ci.yml)
 
-**Live on the Solana dApp Store** (search for "Copilot" on a Seeker phone).
+Portfolio tracking and risk analysis for the Solana Seeker phone. **[Live on the Solana dApp Store](https://publish.solanamobile.com/dapp/com.seekerai.copilot)** · [Website](https://warfield2016.github.io/seeker-copilot/)
 
-## Features
+<img src="docs/app.webp" alt="Copilot showing a demo wallet with its allocation chart and analysis" width="300">
 
-### Portfolio Dashboard
-- Real-time token balances via Helius DAS API
-- 24h price changes (Birdeye / CoinGecko)
-- Donut pie chart (allocation) + area chart (performance) with toggle
-- Liquid Staking Token detection (mSOL, JitoSOL, bSOL, stSOL, scnSOL + 5 more)
-- SKR staking status with APR display
-- Copy wallet address to clipboard
-- Pull-to-refresh
+Connect a wallet and Copilot shows what you hold, where the risk is and why, and answers questions about it. Keys stay in the phone's Seed Vault. The app never sees them.
 
-### Risk Analysis
-- Normalized Herfindahl-Hirschman Index (HHI) for concentration risk
-- Volatility exposure (non-stablecoin ratio)
-- Impermanent loss risk (LP position exposure)
-- Liquidation proximity (borrow health factor)
-- Severity labels (Low / Med / High) with contextual explanations
+## How it works
 
-### Multi-Agent Intelligence
-Four specialized agents run in parallel:
-1. **Risk Analyst** - Quantitative risk scoring + protocol risk
-2. **Trend Researcher** - Live DeFiLlama TVL + CoinGecko market data
-3. **Security Auditor** - Protocol safety scores + token rug detection
-4. **Trade Generator** - Synthesized recommendations from all agents
-
-### Copilot Chat
-- Natural language Q&A about your portfolio
-- Contextual suggested questions
-- Query limits: Free (5/day), Pro (20/day with 2,000+ SKR staked)
-- Retry logic with exponential backoff
-
-### Settings
-- Financial disclaimer (required on first launch)
-- Privacy Policy, Terms of Service, EULA links
-- SKR Pro tier information
-- About and credits
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Frontend | React Native (Expo SDK 51) + TypeScript |
-| Wallet | Mobile Wallet Adapter v2 + Seed Vault |
-| Blockchain | Helius DAS API (tokens, NFTs, native SOL) |
-| Prices | Birdeye (API key) / CoinGecko (free fallback) |
-| Backend | FastAPI (Python) on Railway |
-| Inference | Configurable (Groq / OpenAI) |
-| Market Data | DeFiLlama TVL + CoinGecko prices + yields |
-
-## Project Structure
-
-```
-seeker-ai-copilot/
-  App.tsx                          # Root component, navigation, disclaimer
-  src/
-    config/constants.ts            # Colors, API URLs, limits
-    types/index.ts                 # TypeScript interfaces
-    screens/
-      ConnectScreen.tsx            # Wallet connection
-      PortfolioScreen.tsx          # Main dashboard
-      AIScreen.tsx                 # Copilot chat
-      RecommendationsScreen.tsx    # Intel hub (signals, trends, security)
-      SettingsScreen.tsx           # App settings and legal
-    components/
-      TokenRow.tsx                 # Token display row
-      RiskGauge.tsx                # Semicircle arc risk visualization
-      PortfolioChart.tsx           # Pie chart + area chart with toggle
-      ShareCard.tsx                # Portfolio sharing card
-      AIChat.tsx                   # Chat interface
-      Skeleton.tsx                 # Shimmer loading states
-      ErrorBoundary.tsx            # Crash recovery
-    services/
-      portfolioService.ts          # Helius DAS, risk scoring, staking
-      aiService.ts                 # Backend API communication
-      priceService.ts              # Birdeye + CoinGecko price enrichment
-      walletService.ts             # MWA connection
-      transactionService.ts        # Transaction history via RPC proxy
-      defiDetectionService.ts      # LST detection by mint address
-      demoData.ts                  # Demo portfolio for web preview
-  backend/
-    app/
-      main.py                      # FastAPI app, CORS, auth, rate limiting
-      routes/ai_routes.py          # API endpoints
-      agents/
-        base.py                    # LLM init, prompt injection defense
-        orchestrator.py            # Multi-agent pipeline coordinator
-        risk_analyst.py            # Quantitative risk scoring
-        trend_researcher.py        # Market trend detection
-        security_auditor.py        # Protocol safety scoring
-        trade_generator.py         # Trade recommendation synthesis
-        market_data.py             # DeFiLlama + CoinGecko cache
+```mermaid
+flowchart LR
+  A["Seeker app<br/>React Native, TypeScript"] -->|Mobile Wallet Adapter| V["Seed Vault<br/>holds the keys"]
+  A -->|HTTPS| B["Backend<br/>FastAPI"]
+  B --> R["RPC proxy<br/>method allowlist"] --> H["Helius"]
+  B --> O["Orchestrator"]
+  O --> X["Risk · Trends · Security<br/>run in parallel"] --> T["Recommendations"]
 ```
 
-## Setup
+- **Risk is calculated, then explained.** Concentration (Herfindahl index), volatility, pool exposure and liquidation risk are plain arithmetic in [`risk_analyst.py`](backend/app/agents/risk_analyst.py). The language model adds a protocol rating and the explanation. If it fails, the calculated scores still work.
+- **Three analysts run in parallel**, then a fourth step combines them, so waiting time is the slowest one and not the sum.
+- **Staked SOL is recognised** for 10 liquid staking tokens, with current yields.
 
-### Prerequisites
-- Node.js 18+
-- Python 3.11+
-- Expo CLI (`npm install -g expo-cli`)
-- Solana Seeker phone (for native builds)
+## Security choices
 
-### Frontend
+| Risk | What the app does |
+|---|---|
+| Leaked RPC key | The key stays on the server. The proxy accepts only the 9 read methods the app uses |
+| Someone running up the AI bill | API key, per-client rate limit, 64 KB body limit, at most 50 tokens per request |
+| Instructions hidden in a token's name | Names are stripped to plain characters before they reach the model |
+| A model answer that sends users to a scam | Links and wallet addresses are removed from answers |
+| Wrong wallet or amount | Every transaction is shown and approved in Seed Vault |
+
+These rules are covered by the tests in [`backend/tests`](backend/tests).
+
+## Run it
+
 ```bash
 npm install
-npx expo start --web          # Web preview with phone frame
-npx eas build --platform android --profile preview  # APK build
-```
+npm run web                 # demo wallet in the browser
+npm run typecheck
 
-### Backend
-```bash
 cd backend
-pip install -r requirements.txt
-cp .env.example .env          # Edit with your API keys
+pip install -r requirements-dev.txt
+pytest                      # no API keys needed
+cp .env.example .env        # add your own keys
 uvicorn app.main:app --port 8000
 ```
 
-### Environment Variables
+Needs Node 18+ and Python 3.11+. Wallet features need a Solana Mobile device.
 
-**Frontend (set in eas.json or .env):**
-- `EXPO_PUBLIC_API_URL` - Backend URL (Railway)
-- `EXPO_PUBLIC_HELIUS_RPC_URL` - Helius RPC endpoint with API key
-- `EXPO_PUBLIC_BIRDEYE_KEY` - Birdeye API key (optional, for token security)
+## Project layout
 
-**Backend (set in .env):**
-- `GROQ_API_KEY` - Groq inference key (required)
-- `LLM_PROVIDER` - groq / openai
-- `CORS_ORIGINS` - Allowed origins (comma-separated)
-- `RATE_LIMIT_RPM` - Requests per minute per IP (default: 30)
+```
+src/screens        Connect, Portfolio, Copilot chat, Intel, Settings
+src/services       wallet, prices, swaps, staking detection, API client
+backend/app        FastAPI service: routes, agents, RPC proxy
+backend/tests      API rules, risk maths, input and output cleaning
+docs/              website, privacy policy and terms
+```
 
-## Supported DeFi Protocols
+## Limits
 
-### Liquid Staking Tokens (auto-detected by mint)
-mSOL (Marinade), JitoSOL (Jito), bSOL (BlazeStake), stSOL (Lido), scnSOL (Sanctum), hSOL (Helius), jupSOL (Jupiter), LST (Sanctum Infinity), edgeSOL (Edgevana), bonkSOL (Sanctum bonkSOL)
-
-### Protocol Security Database
-Jupiter (92), Jito (91), Marinade (90), Kamino (88), Orca (87), Drift (85), Meteora (84), Tensor (83), Raydium (78), Solend (72), MarginFi (70)
-
-## Security
-
-- No private keys stored (MWA + Seed Vault only)
-- Prompt injection defense with Unicode normalization (NFKC)
-- Per-IP rate limiting on backend
-- Input validation on all API endpoints (Pydantic)
-- API keys provided via environment variables, never hardcoded
+- This repository has version 1.0 of the app and the backend. Newer app versions are developed privately.
+- The performance chart in this version uses simulated data, and says so on screen.
+- The rate limiter keeps its counts in memory, so each server process counts separately.
+- Scores and answers are information, not financial advice.
 
 ## License
 
